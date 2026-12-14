@@ -1,0 +1,9 @@
+const express=require('express'),cors=require('cors'),{Pool}=require('pg');
+const app=express();app.use(cors());app.use(express.json());
+const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL}):null;
+const memory={leads:[{id:1,name:'Riya Mehta',company:'Northstar Labs',status:'Qualified',score:86},{id:2,name:'Kabir Singh',company:'BluePeak Retail',status:'New',score:62}],opportunities:[{id:1,name:'Enterprise CRM rollout',company:'Northstar Labs',value:125000,stage:'Proposal',probability:70},{id:2,name:'Retail analytics pilot',company:'BluePeak Retail',value:68000,stage:'Negotiation',probability:85}],tasks:[{id:1,title:'Follow up with Riya',status:'Open',priority:'High'}]};
+const allowed=['leads','contacts','companies','opportunities','tasks','activities'];
+app.get('/health',(q,s)=>s.json({status:'ok',service:'clientsphere-api'}));
+app.get('/api/:table',async(q,s)=>{if(!allowed.includes(q.params.table))return s.status(404).json({error:'Unknown resource'});try{if(!pool)return s.json({data:memory[q.params.table]||[]});const r=await pool.query(`SELECT * FROM ${q.params.table} ORDER BY id DESC LIMIT 200`);s.json({data:r.rows})}catch(e){s.status(500).json({error:'Database query failed'})}});
+app.post('/api/leads',async(q,s)=>{const {name,email,company}=q.body||{};if(!name)return s.status(400).json({error:'Name is required'});try{if(!pool){const row={id:Date.now(),name,email,company,status:'New',score:50};memory.leads.unshift(row);return s.status(201).json({data:row})}const r=await pool.query('INSERT INTO leads(name,email,company) VALUES($1,$2,$3) RETURNING *',[name,email||null,company||null]);s.status(201).json({data:r.rows[0]})}catch(e){s.status(500).json({error:'Could not create lead'})}});
+app.listen(process.env.PORT||4000,()=>console.log('ClientSphere API ready'));

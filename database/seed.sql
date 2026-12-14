@@ -1,0 +1,4 @@
+INSERT INTO companies(name,industry) VALUES('Northstar Labs','Technology'),('BluePeak Retail','Retail'),('Vertex Health','Healthcare');
+INSERT INTO leads(name,email,company,source,status,score) VALUES('Riya Mehta','riya@example.com','Northstar Labs','Website','Qualified',86),('Kabir Singh','kabir@example.com','BluePeak Retail','Referral','New',62),('Sara Thomas','sara@example.com','Vertex Health','Campaign','Contacted',74);
+INSERT INTO opportunities(name,company,value,stage,probability) VALUES('Enterprise CRM rollout','Northstar Labs',125000,'Proposal',70),('Retail analytics pilot','BluePeak Retail',68000,'Negotiation',85),('Support automation','Vertex Health',42000,'Qualification',30);
+INSERT INTO tasks(title,status,priority) VALUES('Follow up with Riya','Open','High'),('Send proposal draft','In Progress','Medium');
